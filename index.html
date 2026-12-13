@@ -1255,7 +1255,7 @@ function doExport(kind,rows,date,coName){
    x.textAlign='right';x.font='800 32px '+F;x.fillText(String(g.rows.reduce((a,r)=>a+r.qty,0)),W-P-8,y+38);x.textAlign='left';
    let ry=y+74;g.rows.forEach((r,i)=>{if(i){x.fillStyle='#e6e8ee';x.fillRect(P,ry,W-2*P,2)}x.fillStyle='#e6e8ee';x.fillRect(P+84,ry+8,2,rowH-16);x.fillRect(W-P-84,ry+8,2,rowH-16);
     x.textAlign='center';x.fillStyle='#14161f';x.font='800 34px '+F;x.fillText(String(r.qty),P+38,ry+rowH/2+4);x.textAlign='left';x.font='500 30px '+F;x.fillText(fit(r.product,W-2*P-210),P+104,ry+rowH/2+4);
-    x.strokeStyle='#5d6274';x.lineWidth=3;x.beginPath();x.roundRect(W-P-58,ry+rowH/2-16,32,32,5);x.stroke();ry+=rowH});y+=h2+24}
+    ry+=rowH});y+=h2+24}
   x.fillStyle='#151827';x.beginPath();x.roundRect(P-16,y,W-2*P+32,84,22);x.fill();x.fillStyle='#ffffff';x.font='700 32px '+F;x.fillText(t('total')+' · '+rows.length+' '+t('products').toLowerCase(),P+8,y+44);
   x.textAlign='right';x.font='800 40px '+F;x.fillText(String(tot),W-P-8,y+44);x.textAlign='left';
   cv.toBlob(blob=>{const f=new File([blob],name+'.png',{type:'image/png'}),url=URL.createObjectURL(blob),canShare=!!(navigator.canShare&&navigator.canShare({files:[f]})),canCopy=!!(navigator.clipboard&&window.ClipboardItem);
@@ -1278,7 +1278,6 @@ doc.setTextColor(20);
   for(const g of groups(rows)){const gq=g.rows.reduce((a,r)=>a+r.qty,0);
    doc.autoTable({startY:y,theme:'grid',head:[[{content:g.company,colSpan:3,styles:{halign:'center',fillColor:[33,37,58],textColor:255,fontSize:11.5}}],[{content:'QTY',styles:{halign:'center'}},'PRODUCT',{content:'CHECK',styles:{halign:'center'}}]],
     body:g.rows.map(r=>[r.qty,r.product,'']),foot:[[{content:String(gq),styles:{halign:'center'}},'Total','']],
-    didDrawCell:dc=>{if(dc.section==='body'&&dc.column.index===2){const z=11,c=dc.cell;doc.setDrawColor(90,95,110);doc.setLineWidth(1);doc.rect(c.x+c.width/2-z/2,c.y+c.height/2-z/2,z,z,'S')}},
     styles:{fontSize:10.5,cellPadding:{top:5,bottom:5,left:8,right:8},lineColor:[200,204,216],lineWidth:.6,textColor:[20,22,31]},headStyles:{fillColor:[236,238,247],textColor:[60,64,80],fontSize:8.5,fontStyle:'bold'},
     footStyles:{fillColor:[236,238,247],textColor:[20,22,31],fontStyle:'bold'},columnStyles:{0:{cellWidth:56,halign:'center',fontStyle:'bold'},2:{cellWidth:60}},alternateRowStyles:{fillColor:[250,250,253]},margin:{left:40,right:40,top:40,bottom:50}});
    y=doc.lastAutoTable.finalY+16}
