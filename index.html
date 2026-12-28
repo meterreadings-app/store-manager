@@ -315,9 +315,10 @@ main.dali .kpi::before{display:none}main.dali .card{padding:16px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* ======== SETUP: paste your Firebase web config and the owner's email ======== */
+/* ======== SETUP: paste your Firebase web config (it is public by design) ======== */
 const FIREBASE_CONFIG={apiKey:"AIzaSyBpznCnQIBYGI3TNwt3WfI_Qa0BhvhHA_s",authDomain:"store-manager-55eba.firebaseapp.com",projectId:"store-manager-55eba",storageBucket:"store-manager-55eba.firebasestorage.app",messagingSenderId:"223764131033",appId:"1:223764131033:web:5fbcb5830390b752ae22c8"};
-const OWNER_EMAILS=["ameenalshagdari1@gmail.com","ameenalshagdari2@gmail.com","qxb722@gmail.com"];
+/* Owners are stored as SHA-256 hashes of "owner|"+email (lowercase), so the addresses are not readable in this file. To add an owner: hash "owner|their@email" with any SHA-256 tool and add it here. (The Firestore rules hold the real list.) */
+const OWNER_HASHES=["deddd7c2f222bfc046750bf8de0c3fe47edec0505f6c0065f45d06dd9dee00f8","98a2eb4dc44c0ea39759a9c247f1eaa0a1c6a48903a82fbcdf18df34c616d491","f87fdee84b7dffd5ba8cc7a49771f5d41f54ddb261f31b4c2935ee1ff685b792"];
 /* Optional: email access codes automatically (free account at emailjs.com, see SETUP.md). Leave "" to send codes by hand. */
 const EMAILJS={service:"",template:"",key:""};
 /* Optional: the address written in the code email. Default = the address this page is served from. Set it when the app is packaged for a store. */
@@ -328,7 +329,7 @@ window.STANDALONE=true;
  if(!window.firebase||String(FIREBASE_CONFIG.apiKey).startsWith('PASTE')){window.claude={use:async()=>null};window.__cfgMissing=true;return}
  firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
  const ready=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}).then(()=>new Promise((res,rej)=>{const un=auth.onAuthStateChanged(u=>{if(!u){auth.signInAnonymously().catch(rej);return}un();res(u)})}));
- const user={id:async()=>(await ready).uid,me:async()=>({name:(await ready).email||''}),isOwner:async()=>{const u=await ready;return!u.isAnonymous&&!!u.email&&[].concat(typeof OWNER_EMAILS!=='undefined'?OWNER_EMAILS:[],typeof OWNER_EMAIL!=='undefined'?OWNER_EMAIL:[]).map(e=>String(e).trim().toLowerCase()).includes(u.email.toLowerCase())}};
+ const user={id:async()=>(await ready).uid,me:async()=>({name:(await ready).email||''}),isOwner:async()=>{const u=await ready;if(u.isAnonymous||!u.email)return false;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('owner|'+u.email.trim().toLowerCase())),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');return OWNER_HASHES.includes(h)}catch(e){return false}}};
  const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}};
  window.claude={use:async n=>n==='db'?fs:n==='user'?(await ready,user):n==='downloads'?downloads:null};
  window.__ownerLogin=async(e,pw)=>{await auth.signInWithEmailAndPassword(e.trim(),pw);try{sessionStorage.setItem('mr:in','1');sessionStorage.setItem('mr:at',String(Date.now()))}catch(_){}location.reload()};
